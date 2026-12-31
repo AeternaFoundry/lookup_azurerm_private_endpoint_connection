@@ -19,10 +19,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoint_connection_lookup : (
-        length(v.name) != 1
+        can(regex("^[a-zA-Z\\d]$|^[a-zA-Z\\d][a-zA-Z\\d-_.]{0,78}[a-zA-Z\\d_]$", v.name))
       )
     ])
-    error_message = "[from validate.PrivateLinkName: invalid when len(value) == 1]"
+    error_message = "must be between 1 - 80 characters long, begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, periods, hyphens or underscores"
   }
   validation {
     condition = alltrue([
@@ -56,6 +56,5 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
